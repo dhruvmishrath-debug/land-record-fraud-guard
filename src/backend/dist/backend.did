@@ -1,0 +1,241 @@
+type Verifier = 
+ record {
+   department: text;
+   email: text;
+   isActive: bool;
+   name: text;
+   officerId: text;
+   registeredAt: int;
+ };
+type UpdateLandParcelInput = 
+ record {
+   areaHectares: opt float64;
+   declaredValue: opt nat;
+   district: opt text;
+   id: nat;
+   state: opt text;
+   status: opt ParcelStatus;
+   village: opt text;
+ };
+type UpdateDisputeInput = 
+ record {
+   assignedOfficerId: opt OfficerId;
+   disputeId: nat;
+   resolutionNotes: text;
+   status: DisputeStatus;
+ };
+type TransferStatus = 
+ variant {
+   Approved;
+   Pending;
+   Rejected;
+ };
+type TransferRequest = 
+ record {
+   biometricConfirmed: bool;
+   fromOwnerAadhaar: AadhaarNumber;
+   fromOwnerName: text;
+   id: nat;
+   requestedAt: Timestamp;
+   resolvedAt: opt Timestamp;
+   status: TransferStatus;
+   surveyNumber: SurveyNumber;
+   toOwnerAadhaar: AadhaarNumber;
+   toOwnerName: text;
+   transferReason: text;
+   verifierId: opt OfficerId;
+   verifierNotes: text;
+ };
+type Timestamp = int;
+type SurveyNumber = text;
+type ResolveTransferInput = 
+ record {
+   approved: bool;
+   notes: text;
+   transferId: nat;
+   verifierId: OfficerId;
+ };
+type RegisterVerifierInput = 
+ record {
+   department: text;
+   email: text;
+   name: text;
+   officerId: text;
+ };
+type ParcelStatus = 
+ variant {
+   Active;
+   Disputed;
+   Frozen;
+   UnderTransfer;
+ };
+type OwnershipRecord = 
+ record {
+   aadhaar: AadhaarNumber;
+   fromDate: Timestamp;
+   notes: text;
+   ownerName: text;
+   toDate: opt Timestamp;
+   transferredBy: opt OfficerId;
+ };
+type OfficerId = text;
+type NotificationType = 
+ variant {
+   DisputeFiled;
+   FraudAlert;
+   TransferApproved;
+   TransferInitiated;
+   TransferRejected;
+ };
+type Notification = 
+ record {
+   deliveryStatus: DeliveryStatus;
+   id: nat;
+   message: text;
+   notificationType: NotificationType;
+   recipientName: text;
+   recipientPhone: text;
+   sentAt: Timestamp;
+ };
+type LandParcel = 
+ record {
+   areaHectares: float64;
+   createdAt: Timestamp;
+   currentOwnerAadhaar: AadhaarNumber;
+   currentOwnerName: text;
+   declaredValue: nat;
+   district: text;
+   fraudRisk: FraudRisk;
+   id: nat;
+   ownershipHistory: vec OwnershipRecord;
+   state: text;
+   status: ParcelStatus;
+   surveyNumber: SurveyNumber;
+   updatedAt: Timestamp;
+   village: text;
+ };
+type GovernanceStats = 
+ record {
+   flaggedRecords: nat;
+   openDisputes: nat;
+   pendingTransfers: nat;
+   totalDisputes: nat;
+   totalRecords: nat;
+   totalTransfers: nat;
+ };
+type FraudRisk = 
+ variant {
+   High;
+   Low;
+   Medium;
+ };
+type DisputeType = 
+ variant {
+   BoundaryDispute;
+   DocumentForgery;
+   FraudSuspicion;
+   Other;
+   OwnershipClaim;
+ };
+type DisputeStatus = 
+ variant {
+   Open;
+   Resolved;
+   UnderReview;
+ };
+type Dispute = 
+ record {
+   assignedOfficerId: opt OfficerId;
+   description: text;
+   disputeType: DisputeType;
+   filedAt: Timestamp;
+   filerContact: text;
+   filerName: text;
+   id: nat;
+   resolutionNotes: text;
+   status: DisputeStatus;
+   surveyNumber: SurveyNumber;
+   updatedAt: Timestamp;
+ };
+type DeliveryStatus = 
+ variant {
+   Pending;
+   Sent;
+ };
+type CreateTransferInput = 
+ record {
+   biometricConfirmed: bool;
+   fromOwnerAadhaar: AadhaarNumber;
+   fromOwnerName: text;
+   surveyNumber: SurveyNumber;
+   toOwnerAadhaar: AadhaarNumber;
+   toOwnerName: text;
+   transferReason: text;
+ };
+type CreateLandParcelInput = 
+ record {
+   areaHectares: float64;
+   declaredValue: nat;
+   district: text;
+   ownerAadhaar: AadhaarNumber;
+   ownerName: text;
+   state: text;
+   surveyNumber: SurveyNumber;
+   village: text;
+ };
+type CreateDisputeInput = 
+ record {
+   description: text;
+   disputeType: DisputeType;
+   filerContact: text;
+   filerName: text;
+   surveyNumber: SurveyNumber;
+ };
+type AuditLog = 
+ record {
+   action: AuditAction;
+   actorId: text;
+   description: text;
+   entityId: nat;
+   entityType: text;
+   id: nat;
+   timestamp: int;
+ };
+type AuditAction = 
+ variant {
+   DisputeFiled;
+   DisputeUpdated;
+   FraudFlagUpdated;
+   LandRecordCreated;
+   LandRecordUpdated;
+   TransferApproved;
+   TransferRejected;
+   TransferRequested;
+   VerifierRegistered;
+ };
+type AadhaarNumber = text;
+service : {
+  createLandRecord: (input: CreateLandParcelInput) -> (LandParcel);
+  fileDispute: (input: CreateDisputeInput) -> (Dispute);
+  getDispute: (id: nat) -> (opt Dispute) query;
+  getGovernanceStats: () -> (GovernanceStats) query;
+  getLandRecord: (id: nat) -> (opt LandParcel) query;
+  getOwnershipHistory: (id: nat) -> (opt vec OwnershipRecord) query;
+  getRecentActivity: (limit: nat) -> (vec AuditLog) query;
+  getTransferRequest: (id: nat) -> (opt TransferRequest) query;
+  getVerifier: (officerId: text) -> (opt Verifier) query;
+  listDisputes: () -> (vec Dispute) query;
+  listLandRecords: () -> (vec LandParcel) query;
+  listNotifications: () -> (vec Notification) query;
+  listPendingTransfers: () -> (vec TransferRequest) query;
+  listTransferRequests: () -> (vec TransferRequest) query;
+  listVerifiers: () -> (vec Verifier) query;
+  registerVerifier: (input: RegisterVerifierInput) -> (Verifier);
+  requestTransfer: (input: CreateTransferInput) -> (TransferRequest);
+  resolveTransfer: (input: ResolveTransferInput) -> (opt TransferRequest);
+  searchByOwnerName: (ownerName: text) -> (vec LandParcel) query;
+  searchBySurveyNumber: (surveyNumber: text) -> (vec LandParcel) query;
+  setVerifierActive: (officerId: text, active: bool) -> (opt Verifier);
+  updateDisputeStatus: (input: UpdateDisputeInput) -> (opt Dispute);
+  updateLandRecord: (input: UpdateLandParcelInput) -> (opt LandParcel);
+}

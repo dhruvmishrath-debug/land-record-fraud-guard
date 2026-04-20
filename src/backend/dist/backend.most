@@ -1,0 +1,169 @@
+// Version: 1.0.0
+type AadhaarNumber__490543303 = Text;
+type AuditAction__595905663 =
+  {
+    #DisputeFiled;
+    #DisputeUpdated;
+    #FraudFlagUpdated;
+    #LandRecordCreated;
+    #LandRecordUpdated;
+    #TransferApproved;
+    #TransferRejected;
+    #TransferRequested;
+    #VerifierRegistered
+  };
+type AuditLog__476823628 =
+  {
+    action : AuditAction__595905663;
+    actorId : Text;
+    description : Text;
+    entityId : Nat;
+    entityType : Text;
+    id : Nat;
+    timestamp : Int
+  };
+type DeliveryStatus__431297122 = {#Pending; #Sent};
+type DisputeStatus__720762250 = {#Open; #Resolved; #UnderReview};
+type DisputeType__578070274 =
+  {
+    #BoundaryDispute;
+    #DocumentForgery;
+    #FraudSuspicion;
+    #Other;
+    #OwnershipClaim
+  };
+type Dispute__412598417 =
+  {
+    assignedOfficerId : ?OfficerId__35307316;
+    description : Text;
+    disputeType : DisputeType__578070274;
+    filedAt : Timestamp__301639476;
+    filerContact : Text;
+    filerName : Text;
+    id : Nat;
+    resolutionNotes : Text;
+    status : DisputeStatus__720762250;
+    surveyNumber : SurveyNumber__663211834;
+    updatedAt : Timestamp__301639476
+  };
+type FraudRisk__619949599 = {#High; #Low; #Medium};
+type LandParcel__529471535 =
+  {
+    areaHectares : Float;
+    createdAt : Timestamp__301639476;
+    currentOwnerAadhaar : AadhaarNumber__490543303;
+    currentOwnerName : Text;
+    declaredValue : Nat;
+    district : Text;
+    fraudRisk : FraudRisk__619949599;
+    id : Nat;
+    ownershipHistory : [OwnershipRecord__203342475];
+    state : Text;
+    status : ParcelStatus__237087532;
+    surveyNumber : SurveyNumber__663211834;
+    updatedAt : Timestamp__301639476;
+    village : Text
+  };
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type NotificationType__338939744 =
+  {
+    #DisputeFiled;
+    #FraudAlert;
+    #TransferApproved;
+    #TransferInitiated;
+    #TransferRejected
+  };
+type Notification__766161334 =
+  {
+    deliveryStatus : DeliveryStatus__431297122;
+    id : Nat;
+    message : Text;
+    notificationType : NotificationType__338939744;
+    recipientName : Text;
+    recipientPhone : Text;
+    sentAt : Timestamp__301639476
+  };
+type OfficerId__35307316 = Text;
+type OwnershipRecord__203342475 =
+  {
+    aadhaar : AadhaarNumber__490543303;
+    fromDate : Timestamp__301639476;
+    notes : Text;
+    ownerName : Text;
+    toDate : ?Timestamp__301639476;
+    transferredBy : ?OfficerId__35307316
+  };
+type ParcelStatus__237087532 = {#Active; #Disputed; #Frozen; #UnderTransfer};
+type SurveyNumber__663211834 = Text;
+type Timestamp__301639476 = Int;
+type TransferRequest__808232545 =
+  {
+    biometricConfirmed : Bool;
+    fromOwnerAadhaar : AadhaarNumber__490543303;
+    fromOwnerName : Text;
+    id : Nat;
+    requestedAt : Timestamp__301639476;
+    resolvedAt : ?Timestamp__301639476;
+    status : TransferStatus__345929038;
+    surveyNumber : SurveyNumber__663211834;
+    toOwnerAadhaar : AadhaarNumber__490543303;
+    toOwnerName : Text;
+    transferReason : Text;
+    verifierId : ?OfficerId__35307316;
+    verifierNotes : Text
+  };
+type TransferStatus__345929038 = {#Approved; #Pending; #Rejected};
+type Verifier__37100048 =
+  {
+    department : Text;
+    email : Text;
+    isActive : Bool;
+    name : Text;
+    officerId : Text;
+    registeredAt : Int
+  };
+actor {
+  stable auditLogs :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?AuditLog__476823628]];
+      var elementIndex : Nat__490723111
+    };
+  stable disputes :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Dispute__412598417]];
+      var elementIndex : Nat__490723111
+    };
+  stable nextAuditIdBox : {var value : Nat};
+  stable nextDisputeIdBox : {var value : Nat};
+  stable nextNotifIdBox : {var value : Nat};
+  stable nextParcelIdBox : {var value : Nat};
+  stable nextTransferIdBox : {var value : Nat};
+  stable notifications :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Notification__766161334]];
+      var elementIndex : Nat__490723111
+    };
+  stable parcels :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?LandParcel__529471535]];
+      var elementIndex : Nat__490723111
+    };
+  stable var seeded : Bool;
+  stable transfers :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?TransferRequest__808232545]];
+      var elementIndex : Nat__490723111
+    };
+  stable verifiers :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Verifier__37100048]];
+      var elementIndex : Nat__490723111
+    }
+};

@@ -1,0 +1,26 @@
+{
+  "overview": "Land Record Fraud Guard is a secure digital land record management and fraud detection platform for rural governance. It provides immutable on-chain land records, automatic fraud risk scoring, transfer verification workflows, dispute tracking, and a governance dashboard for officials and citizens.",
+  "features": [
+    "Digital land records with immutable on-chain storage",
+    "Fraud anomaly detection with Low/Medium/High risk scoring",
+    "Ownership history and audit trail for every parcel",
+    "Transfer workflow with Aadhaar and biometric verification",
+    "Verifier/official panel for approvals and rejections",
+    "Governance dashboard with summary stats and fraud alerts",
+    "Complaint and dispute system with status tracking",
+    "Admin management panel for records and officials",
+    "Instant search by owner name or survey number",
+    "Simulated notification log for SMS/WhatsApp alerts"
+  ],
+  "category": "governance",
+  "tags": [
+    "land-records",
+    "fraud-detection",
+    "governance",
+    "rural-india",
+    "immutable-audit-trail",
+    "transfer-workflow",
+    "dispute-management"
+  ],
+  "last_updated": "2026-04-20T04:11:39.987Z"
+}
